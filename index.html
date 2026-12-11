@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="자재운영 허브" />
+  <meta name="theme-color" content="#1e40af" id="themeColorMeta" />
+  <title>자재운영 통합 관리 앱</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e40af'/%3E%3Cpath d='M24 36l26-14 26 14v28L50 78 24 64V36z' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M24 36l26 14 26-14M50 50v28' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231e40af'/%3E%3Cpath d='M24 36l26-14 26 14v28L50 78 24 64V36z' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M24 36l26 14 26-14M50 50v28' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    html.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: var(--surface-2); }
+
+    /* Main Content */
+    .main-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-primary { border: none; background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { border: none; background: var(--success); color: #fff; }
+    .btn-danger { border: none; background: var(--danger); color: #fff; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Pipe Calculator + Real-Scale Ruler */
+    .pipe-calc-split {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .pipe-calc-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .pipe-presets-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .pipe-presets-wrap .pill {
+      height: 29px;
+      padding: 0 10px;
+      font-size: 0.76rem;
+    }
+    .ruler-panel {
+      width: 118px;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .ruler-head {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .ruler-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+    }
+    .ruler-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #dc2626;
+      background: var(--danger-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ruler-mode-row {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+    }
+    .ruler-mini-btn {
+      flex: 1;
+      height: 22px;
+      padding: 0 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ruler-mini-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .ruler-mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .ruler-scroll {
+      width: 100%;
+      max-height: 430px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+    .ruler-body {
+      position: relative;
+      width: 78px;
+      background: linear-gradient(90deg, #fde68a 0%, #fef3c7 100%);
+      border: 1.5px solid #d97706;
+      border-radius: 5px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+      user-select: none;
+      flex-shrink: 0;
+      color: #1e293b;
+    }
+    .ruler-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      background: rgba(29, 78, 216, 0.14);
+      border-bottom: 2px solid #dc2626;
+      pointer-events: none;
+    }
+    .ruler-tick {
+      position: absolute;
+      left: 0;
+      height: 1px;
+      background: #475569;
+      pointer-events: none;
+    }
+    .ruler-tick.major {
+      width: 24px;
+      height: 1.5px;
+      background: #0f172a;
+    }
+    .ruler-tick.half {
+      width: 16px;
+      background: #334155;
+    }
+    .ruler-tick.minor {
+      width: 9px;
+      background: #64748b;
+    }
+    .ruler-num {
+      position: absolute;
+      left: 27px;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .ruler-target-tag {
+      position: absolute;
+      right: 3px;
+      transform: translateY(-100%);
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      margin-top: -2px;
+    }
+    .ruler-cal-box {
+      width: 100%;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .ruler-cal-box.open {
+      display: flex;
+    }
+    .ruler-cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+    .ruler-cal-val {
+      flex: 1;
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* 1. Yard / Floorplan Map */
+    .floorplan-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .floorplan-stage img, .floorplan-stage svg.default-yard {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .yard-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .yard-pin-label {
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-bottom: 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .yard-pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    /* Badges & Lists */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-val { font-size: 1.15rem; font-weight: 800; }
+    .kpi-lbl { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Checklist items */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .photo-preview-wrap.visible { display: flex; }
+    .photo-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 600px) {
+      .modal-card { border-radius: 18px; }
+    }
+
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-foot {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    html.dark .toast { background: #f8fafc; color: #0f172a; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <h1 class="brand-title">자재운영 허브</h1>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="backupExportBtn" title="전체 데이터 백업">백업</button>
+        <button type="button" class="icon-btn" id="backupImportBtn" title="백업 불러오기">복원</button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" />
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="다크모드 전환">다크</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 1. 다중 도면·야적장 자재 위치 핀 -->
+    <section id="tab-yard" class="tab-panel active">
+      <div class="section-head">
+        <h2>도면·야적장 자재 위치 핀</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" id="addFloorplanBtn">+ 도면 추가</button>
+          <input type="file" id="floorplanFileInput" accept="image/*" style="display:none;" />
+          <button type="button" class="btn btn-sm" id="renameFloorplanBtn">이름 변경</button>
+          <button type="button" class="btn btn-sm" id="deleteFloorplanBtn">도면 삭제</button>
+        </div>
+      </div>
+
+      <div class="pill-row" id="floorplanTabs"></div>
+
+      <div class="card">
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <input type="search" id="yardSearchInput" class="input" placeholder="현재 도면 내 핀 제목·자재명 검색..." style="flex:1 1 180px;" />
+          <select id="yardCatFilter" class="select" style="width:auto; min-width:110px;">
+            <option value="전체">전체 구역</option>
+            <option value="원자재">원자재</option>
+            <option value="부품">부품</option>
+            <option value="소모품">소모품</option>
+            <option value="위험물">위험물</option>
+          </select>
+        </div>
+
+        <div class="floorplan-stage" id="floorplanStage">
+          <div id="floorplanImgWrap"></div>
+          <div id="yardPinsOverlay"></div>
+        </div>
+        <p class="item-meta" style="margin:8px 0 0;">상단 탭으로 여러 도면을 오가며, 원하는 위치를 탭해 도면별로 자재 핀을 꽂을 수 있습니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="item-top" style="margin-bottom:8px;">
+          <strong id="yardListHeader">등록된 위치 핀</strong>
+          <span class="badge badge-blue" id="yardPinCount">0개</span>
+        </div>
+        <div id="yardPinList"></div>
+      </div>
+    </section>
+
+    <!-- 2. 자재 단위 환산 계산기 (파이프 인치->cm + 물리 단위) -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="section-head">
+        <h2>파이프 · 단위 환산 계산기</h2>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:0.95rem;">파이프 인치(inch) → cm / mm 계산기</h3>
+        <div class="pipe-calc-split">
+          <div class="pipe-calc-left">
+            <div style="margin-bottom:8px;">
+              <label class="field-label" for="pipeInchInput">인치 입력 (예: 2, 1.5, 1/2, 1-1/2)</label>
+              <input type="text" id="pipeInchInput" class="input" value="2" placeholder="숫자 또는 분수 입력" />
+            </div>
+            <div id="pipeCalcResult" style="padding:10px 12px; border-radius:10px; background:var(--primary-soft); color:var(--primary); font-weight:700; font-size:0.92rem; margin-bottom:10px;">
+              5.08 cm (50.8 mm)
+            </div>
+            <label class="field-label">자주 쓰는 파이프 호칭경 (탭하면 자동 입력)</label>
+            <div class="pipe-presets-wrap" id="pipePresetRow">
+              <button type="button" class="pill" data-inch="1/2" data-od="21.7">1/2"</button>
+              <button type="button" class="pill" data-inch="3/4" data-od="27.2">3/4"</button>
+              <button type="button" class="pill" data-inch="1" data-od="34.0">1"</button>
+              <button type="button" class="pill" data-inch="1-1/4" data-od="42.7">1-1/4"</button>
+              <button type="button" class="pill" data-inch="1-1/2" data-od="48.6">1-1/2"</button>
+              <button type="button" class="pill active" data-inch="2" data-od="60.5">2"</button>
+              <button type="button" class="pill" data-inch="3" data-od="89.1">3"</button>
+              <button type="button" class="pill" data-inch="4" data-od="114.3">4"</button>
+              <button type="button" class="pill" data-inch="6" data-od="165.2">6"</button>
+              <button type="button" class="pill" data-inch="8" data-od="216.3">8"</button>
+            </div>
+            <div id="pipeOdHint" class="item-meta">KS 배관용 강관 참고 외경: 약 6.05 cm (60.5 mm)</div>
+            <div class="item-meta" style="margin-top:4px;">오른쪽 실측 자에 실제 자재를 대어 길이를 비교할 수 있습니다.</div>
+          </div>
+
+          <div class="ruler-panel" aria-label="실물 크기 비교 자">
+            <div class="ruler-head">
+              <div class="ruler-title">실측 자 (cm)</div>
+              <div class="ruler-badge" id="rulerTargetBadge">5.08 cm</div>
+              <div class="ruler-mode-row" id="rulerModeRow">
+                <button type="button" class="ruler-mini-btn active" data-rmode="inch">인치</button>
+                <button type="button" class="ruler-mini-btn" data-rmode="od">외경</button>
+              </div>
+            </div>
+            <div class="ruler-scroll" id="rulerScroll">
+              <div class="ruler-body" id="rulerBody"></div>
+            </div>
+            <button type="button" class="ruler-mini-btn" id="toggleRulerCalBtn" style="width:100%; flex:none;">화면 비율 보정</button>
+            <div class="ruler-cal-box" id="rulerCalBox">
+              <div class="ruler-cal-controls">
+                <button type="button" class="ruler-mini-btn" id="rulerCalMinus">-</button>
+                <span class="ruler-cal-val" id="rulerCalVal">1.00x</span>
+                <button type="button" class="ruler-mini-btn" id="rulerCalPlus">+</button>
+              </div>
+              <button type="button" class="ruler-mini-btn" id="rulerCalReset" style="width:100%;">기본값</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:0.95rem;">물리 단위 환산 (길이 · 무게 · 부피)</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="unitTypeSelect">구분</label>
+            <select id="unitTypeSelect" class="select">
+              <option value="length">길이</option>
+              <option value="weight">무게</option>
+              <option value="volume">부피</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="unitValInput">값 입력</label>
+            <input type="number" id="unitValInput" class="input" value="1000" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="unitFromSelect">기준 단위</label>
+            <select id="unitFromSelect" class="select"></select>
+          </div>
+        </div>
+        <div id="unitResultGrid" class="kpi-grid" style="margin-top:12px; margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- 3. 현장 임시 불출·입고 퀵 메모장 -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="section-head">
+        <h2>현장 임시 수불부 (입고·불출)</h2>
+        <button type="button" class="btn btn-sm" id="copyPendingLedgerBtn">미반영 내역 복사</button>
+      </div>
+
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="field-label" for="ledgerTypeSelect">구분</label>
+            <select id="ledgerTypeSelect" class="select">
+              <option value="출고">출고 (불출)</option>
+              <option value="입고">입고</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="ledgerItemInput">자재명 / 품번</label>
+            <input type="text" id="ledgerItemInput" class="input" placeholder="예: SUS304 볼트 M12" />
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="ledgerQtyInput">수량</label>
+            <input type="number" id="ledgerQtyInput" class="input" placeholder="10" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="ledgerUnitInput">단위</label>
+            <input type="text" id="ledgerUnitInput" class="input" value="EA" />
+          </div>
+          <div>
+            <label class="field-label" for="ledgerTargetInput">수령인/부서·업체</label>
+            <input type="text" id="ledgerTargetInput" class="input" placeholder="예: 공무팀 김대리" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="addLedgerBtn" style="width:100%;">+ 3초 빠른 기록</button>
+      </div>
+
+      <div class="pill-row" id="ledgerFilterRow">
+        <button type="button" class="pill active" data-filter="all">전체</button>
+        <button type="button" class="pill" data-filter="pending">ERP 미반영</button>
+        <button type="button" class="pill" data-filter="done">반영 완료</button>
+      </div>
+
+      <div id="ledgerList"></div>
+    </section>
+
+    <!-- 4. 자재별 협력사 · 긴급 발주 원터치 연락망 -->
+    <section id="tab-vendors" class="tab-panel">
+      <div class="section-head">
+        <h2>협력사 원터치 연락망</h2>
+        <button type="button" class="btn btn-sm btn-primary" id="openVendorModalBtn">+ 협력사 추가</button>
+      </div>
+
+      <div class="card" style="padding:10px;">
+        <input type="search" id="vendorSearchInput" class="input" placeholder="자재명, 업체명, 담당자 검색..." />
+      </div>
+
+      <div id="vendorList"></div>
+    </section>
+
+    <!-- 5. 재고 실사 오차 추적기 (저장위치 추가) -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="section-head">
+        <h2>재고 실사 오차 추적기</h2>
+        <button type="button" class="btn btn-sm" id="copyAuditDiffBtn">오차 내역 복사</button>
+      </div>
+
+      <div class="kpi-grid" id="auditKpiGrid"></div>
+
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="field-label" for="auditNameInput">품번 / 자재명</label>
+            <input type="text" id="auditNameInput" class="input" placeholder="예: 플랜지 150A" />
+          </div>
+          <div>
+            <label class="field-label" for="auditLocInput">저장위치</label>
+            <input type="text" id="auditLocInput" class="input" placeholder="예: A-2 랙 / 야적장 3구역" />
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="auditSysInput">전산 재고</label>
+            <input type="number" id="auditSysInput" class="input" placeholder="100" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="auditRealInput">실물 재고</label>
+            <input type="number" id="auditRealInput" class="input" placeholder="96" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="auditNoteInput">오차 원인 메모</label>
+            <input type="text" id="auditNoteInput" class="input" placeholder="예: 긴급 불출 미입력" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="addAuditBtn" style="width:100%;">실사 기록 추가</button>
+      </div>
+
+      <div id="auditList"></div>
+    </section>
+
+    <!-- 6. 지게차 · 창고 운반 장비 일일 점검 및 정비 일지 -->
+    <section id="tab-equip" class="tab-panel">
+      <div class="section-head">
+        <h2>운반 장비 일일 점검 · 정비 일지</h2>
+        <button type="button" class="btn btn-sm" id="openEquipManageBtn">장비 추가/편집</button>
+      </div>
+
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="equipSelect">장비 선택</label>
+            <select id="equipSelect" class="select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="equipHoursInput">누적 가동시간 / 연료(%)</label>
+            <input type="text" id="equipHoursInput" class="input" placeholder="예: 1,420hr / 배터리 85%" />
+          </div>
+        </div>
+
+        <label class="field-label">작업 전 일일 안전 체크</label>
+        <div id="equipChecklist">
+          <label class="check-item"><input type="checkbox" value="타이어 및 포크 균열/마모 이상 없음" checked /> <span>타이어 및 포크 균열·마모 이상 없음</span></label>
+          <label class="check-item"><input type="checkbox" value="브레이크 및 경적(후진 경보음) 정상" checked /> <span>브레이크 및 경적(후진 경보음) 정상</span></label>
+          <label class="check-item"><input type="checkbox" value="유압 실린더 누유 및 오일량 정상" checked /> <span>유압 실린더 누유 및 오일량 정상</span></label>
+          <label class="check-item"><input type="checkbox" value="배터리 충전 / 연료 및 등화장치 양호" checked /> <span>배터리 충전 / 연료 및 등화장치 양호</span></label>
+        </div>
+
+        <div style="margin-top:8px; margin-bottom:10px;">
+          <label class="field-label" for="equipNoteInput">충전 · 주유 · 정비 특이사항</label>
+          <input type="text" id="equipNoteInput" class="input" placeholder="예: 엔진오일 점검 완료, 특이사항 없음" />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">점검 사진 촬영 / 첨부 (선택)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="equipPhotoCamBtn">카메라 촬영</button>
+            <button type="button" class="btn btn-sm" id="equipPhotoAlbumBtn">앨범에서 선택</button>
+            <input type="file" id="equipPhotoCamInput" accept="image/*" capture="environment" style="display:none;" />
+            <input type="file" id="equipPhotoAlbumInput" accept="image/*" style="display:none;" />
+          </div>
+          <div class="photo-preview-wrap" id="equipPhotoPreviewWrap">
+            <img id="equipPhotoPreviewImg" class="photo-thumb" alt="점검 사진 미리보기" />
+            <div style="flex:1; font-size:0.8rem; color:var(--text-muted);">점검 사진이 첨부되었습니다.</div>
+            <button type="button" class="btn btn-sm" id="equipPhotoClearBtn">제거</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-success" id="saveEquipOkBtn">정상 점검 저장</button>
+          <button type="button" class="btn btn-danger" id="saveEquipIssueBtn">이상/정비 필요 저장</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="item-top" style="margin-bottom:8px;">
+          <strong>최근 점검·정비 이력</strong>
+          <span class="badge badge-blue" id="equipLogCount">0건</span>
+        </div>
+        <div id="equipLogList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="주요 메뉴">
+    <button type="button" class="nav-btn active" data-tab="yard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      <span>도면핀</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="calc">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10"></line><line x1="12" y1="10" x2="12" y2="10"></line><line x1="16" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="8" y2="14"></line><line x1="12" y1="14" x2="12" y2="14"></line><line x1="16" y1="14" x2="16" y2="14"></line></svg>
+      <span>계산기</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="ledger">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+      <span>임시수불</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="vendors">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+      <span>협력사</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="audit">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      <span>실사오차</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="equip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle><path d="M5 17H3v-6l2-5h9l4 5h3v6h-2"></path></svg>
+      <span>장비점검</span>
+    </button>
+  </nav>
+
+  <!-- Yard Pin Modal -->
+  <div class="modal-backdrop" id="yardPinModal" role="dialog" aria-modal="true" aria-labelledby="yardModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="yardModalTitle">자재 위치 핀</span>
+        <button type="button" class="btn btn-sm" id="closeYardModalBtn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="yardPinTitleInput">자재명 / 구역 제목</label>
+          <input type="text" id="yardPinTitleInput" class="input" placeholder="예: A-2 랙 스테인리스 배관" />
+        </div>
+        <div>
+          <label class="field-label" for="yardPinCatSelect">분류</label>
+          <select id="yardPinCatSelect" class="select">
+            <option value="원자재">원자재</option>
+            <option value="부품">부품</option>
+            <option value="소모품">소모품</option>
+            <option value="위험물">위험물</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="yardPinNoteInput">보관 수량 · 주의사항 메모</label>
+          <textarea id="yardPinNoteInput" class="textarea" rows="3" placeholder="예: 150A 40본 적재, 지게차 진입 시 좌측 주의"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger" id="deleteYardPinBtn" style="display:none; margin-right:auto;">삭제</button>
+        <button type="button" class="btn btn-primary" id="saveYardPinBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floorplan Name Modal -->
+  <div class="modal-backdrop" id="floorplanNameModal" role="dialog" aria-modal="true" aria-labelledby="floorplanNameModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="floorplanNameModalTitle">도면 이름 수정</span>
+        <button type="button" class="btn btn-sm" id="closeFloorplanNameModalBtn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="floorplanNameInput">도면 이름</label>
+          <input type="text" id="floorplanNameInput" class="input" placeholder="예: 제1자재창고 1층, 외부 야적장" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="saveFloorplanNameBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Modal -->
+  <div class="modal-backdrop" id="vendorModal" role="dialog" aria-modal="true" aria-labelledby="vendorModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="vendorModalTitle">협력사 연락처 등록</span>
+        <button type="button" class="btn btn-sm" id="closeVendorModalBtn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="vendorItemInput">취급 자재 / 품목</label>
+          <input type="text" id="vendorItemInput" class="input" placeholder="예: 배관·밸브류, 안전보호구" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="vendorCompanyInput">업체명</label>
+            <input type="text" id="vendorCompanyInput" class="input" placeholder="예: (주)대산스틸" />
+          </div>
+          <div>
+            <label class="field-label" for="vendorManagerInput">담당자</label>
+            <input type="text" id="vendorManagerInput" class="input" placeholder="예: 박과장" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="vendorPhoneInput">연락처</label>
+          <input type="tel" id="vendorPhoneInput" class="input" placeholder="010-1234-5678" />
+        </div>
+        <div>
+          <label class="field-label" for="vendorNoteInput">납기 · MOQ · 메모</label>
+          <input type="text" id="vendorNoteInput" class="input" placeholder="예: 오후 2시 전 발주 시 익일 오전 도착" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="saveVendorBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Equipment Manage Modal -->
+  <div class="modal-backdrop" id="equipManageModal" role="dialog" aria-modal="true" aria-labelledby="equipManageTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="equipManageTitle">장비 추가 · 편집 · 삭제</span>
+        <button type="button" class="btn btn-sm" id="closeEquipManageBtn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="newEquipNameInput" class="input" placeholder="새 장비명 (예: 3호 지게차 5t)" />
+          <button type="button" class="btn btn-primary" id="addEquipItemBtn" style="flex-shrink:0;">추가</button>
+        </div>
+        <div id="equipManageList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Viewer Modal -->
+  <div class="modal-backdrop" id="photoViewerModal" role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="photoViewerTitle">점검 사진 확인</span>
+        <button type="button" class="btn btn-sm" id="closePhotoViewerBtn">닫기</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <img id="photoViewerImg" src="" alt="점검 사진" style="max-width:100%; max-height:65vh; border-radius:10px; object-fit:contain;" />
+        <div id="photoViewerMeta" class="item-meta"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORE_KEY = 'materials_ops_hub_v2';
+      const THEME_KEY = 'materials_ops_theme_v1';
+
+      const DEFAULT_STATE = {
+        activeFloorplanId: 'fp-1',
+        rulerScale: 1.0,
+        floorplans: [
+          {
+            id: 'fp-1',
+            name: '기본 창고·야적장',
+            dataUrl: '',
+            pins: [
+              { id: 'yp-1', title: 'A구역 배관 자재', category: '원자재', note: 'SUS304 100A/150A 3단 랙 적재', x: 24, y: 34 },
+              { id: 'yp-2', title: 'B구역 소모품 랙', category: '소모품', note: '안전장갑, 용접봉, 그라인더 날', x: 70, y: 38 },
+              { id: 'yp-3', title: '위험물 보관함', category: '위험물', note: '윤활유·방청유 드럼 보관 (환기 확인)', x: 76, y: 76 }
+            ]
+          }
+        ],
+        ledger: [
+          { id: 'lg-1', type: '출고', item: 'SUS304 볼트 M12', qty: 24, unit: 'EA', target: '공무팀 이대리', done: false, time: Date.now() - 1800000 },
+          { id: 'lg-2', type: '입고', item: '안전장갑 (코팅)', qty: 5, unit: 'BOX', target: '한빛안전', done: true, time: Date.now() - 7200000 }
+        ],
+        vendors: [
+          { id: 'vn-1', item: '배관 · 플랜지 · 밸브', company: '서해배관자재', manager: '김부장', phone: '010-0000-1111', note: '오후 3시 이전 발주 시 익일 오전 착' },
+          { id: 'vn-2', item: '안전보호구 · 소모품', company: '대산안전산업', manager: '최과장', phone: '010-0000-2222', note: '긴급 시 당일 직배송 협의 가능' }
+        ],
+        audits: [
+          { id: 'au-1', name: '게이트밸브 100A', location: 'A-2 랙', sys: 20, real: 19, note: '야간 긴급 불출 미전산 의심', time: Date.now() - 3600000 },
+          { id: 'au-2', name: '방청윤활제 WD-40', location: '위험물 보관함', sys: 48, real: 48, note: '전산 일치', time: Date.now() - 7200000 }
+        ],
+        equipments: [
+          { id: 'eqm-1', name: '1호 지게차 (3.0t)' },
+          { id: 'eqm-2', name: '2호 전동지게차 (1.5t)' },
+          { id: 'eqm-3', name: '전동 핸드파렛트' },
+          { id: 'eqm-4', name: '리치 스태커' }
+        ],
+        equipLogs: [
+          { id: 'eq-1', equip: '1호 지게차 (3.0t)', hours: '1,412hr / 연료 75%', status: '정상', note: '오전 점검 이상 없음', photoDataUrl: '', time: Date.now() - 14400000 }
+        ]
+      };
+
+      let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let ledgerFilter = 'all';
+      let editingYardPinId = null;
+      let pendingPinCoords = { x: 50, y: 50 };
+      let pendingEquipPhoto = '';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('저장 공간이 부족합니다. 오래된 사진이나 도면을 정리해 주세요.');
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+            if (!Array.isArray(state.floorplans) || state.floorplans.length === 0) {
+              state.floorplans = JSON.parse(JSON.stringify(DEFAULT_STATE.floorplans));
+            }
+            if (!state.floorplans.some((f) => f.id === state.activeFloorplanId)) {
+              state.activeFloorplanId = state.floorplans[0].id;
+            }
+            if (!Array.isArray(state.equipments) || state.equipments.length === 0) {
+              state.equipments = JSON.parse(JSON.stringify(DEFAULT_STATE.equipments));
+            }
+          } else {
+            saveState();
+          }
+        } catch (e) {}
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmtTime(ts) {
+        const d = new Date(ts);
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+          String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function compressImageFile(file, maxWidth, quality, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => cb(String(reader.result || ''));
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Theme
+      const themeBtn = document.getElementById('themeBtn');
+      const themeColorMeta = document.getElementById('themeColorMeta');
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        themeBtn.textContent = dark ? '라이트' : '다크';
+        themeColorMeta.setAttribute('content', dark ? '#0f172a' : '#1e40af');
+      }
+      themeBtn.addEventListener('click', () => {
+        const next = !document.documentElement.classList.contains('dark');
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (e) {}
+      });
+      try {
+        applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+      } catch (e) {}
+
+      // Bottom Tab Navigation
+      const bottomNav = document.getElementById('bottomNav');
+      bottomNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (!btn) return;
+        const tab = btn.dataset.tab;
+        bottomNav.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Global Backup Export / Import
+      document.getElementById('backupExportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'materials-ops-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('전체 데이터 백업(JSON)을 저장했습니다.');
+      });
+
+      const backupFileInput = document.getElementById('backupFileInput');
+      document.getElementById('backupImportBtn').addEventListener('click', () => {
+        backupFileInput.value = '';
+        backupFileInput.click();
+      });
+      backupFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || (!Array.isArray(parsed.floorplans) && !Array.isArray(parsed.yardPins))) throw new Error('bad');
+            state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+            saveState();
+            renderAll();
+            showToast('백업 데이터를 복원했습니다.');
+          } catch (err) {
+            showToast('올바른 자재운영 백업 JSON 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // ================= 1. MULTI-FLOORPLAN YARD PINS =================
+      const YARD_COLORS = { '원자재': '#2563eb', '부품': '#7c3aed', '소모품': '#16a34a', '위험물': '#dc2626' };
+      const floorplanTabsEl = document.getElementById('floorplanTabs');
+      const floorplanImgWrap = document.getElementById('floorplanImgWrap');
+      const floorplanStage = document.getElementById('floorplanStage');
+      const yardPinsOverlay = document.getElementById('yardPinsOverlay');
+      const yardPinList = document.getElementById('yardPinList');
+      const yardPinCount = document.getElementById('yardPinCount');
+      const yardListHeader = document.getElementById('yardListHeader');
+      const yardSearchInput = document.getElementById('yardSearchInput');
+      const yardCatFilter = document.getElementById('yardCatFilter');
+      const yardPinModal = document.getElementById('yardPinModal');
+      const yardPinTitleInput = document.getElementById('yardPinTitleInput');
+      const yardPinCatSelect = document.getElementById('yardPinCatSelect');
+      const yardPinNoteInput = document.getElementById('yardPinNoteInput');
+      const deleteYardPinBtn = document.getElementById('deleteYardPinBtn');
+      const floorplanNameModal = document.getElementById('floorplanNameModal');
+      const floorplanNameInput = document.getElementById('floorplanNameInput');
+
+      function getActiveFloorplan() {
+        return state.floorplans.find((f) => f.id === state.activeFloorplanId) || state.floorplans[0];
+      }
+
+      function renderFloorplanTabs() {
+        floorplanTabsEl.innerHTML = state.floorplans.map((f) => {
+          const active = f.id === state.activeFloorplanId ? ' active' : '';
+          return '<button type="button" class="pill' + active + '" data-fp-id="' + esc(f.id) + '">' + esc(f.name) + ' (' + (f.pins ? f.pins.length : 0) + ')</button>';
+        }).join('');
+      }
+
+      function renderFloorplanBg() {
+        const fp = getActiveFloorplan();
+        if (fp && fp.dataUrl) {
+          floorplanImgWrap.innerHTML = '<img src="' + fp.dataUrl + '" alt="' + esc(fp.name) + '" />';
+        } else {
+          floorplanImgWrap.innerHTML =
+            '<svg class="default-yard" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">' +
+              '<rect width="600" height="340" fill="#e2e8f0"/>' +
+              '<rect x="20" y="20" width="250" height="140" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>' +
+              '<text x="35" y="46" font-size="14" font-weight="bold" fill="#334155">A구역 (원자재 · 배관 랙)</text>' +
+              '<rect x="330" y="20" width="250" height="140" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>' +
+              '<text x="345" y="46" font-size="14" font-weight="bold" fill="#334155">B구역 (부품 · 소모품 랙)</text>' +
+              '<rect x="20" y="200" width="320" height="120" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>' +
+              '<text x="35" y="226" font-size="14" font-weight="bold" fill="#334155">야적장 / 하역 도크</text>' +
+              '<rect x="360" y="200" width="220" height="120" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>' +
+              '<text x="375" y="226" font-size="14" font-weight="bold" fill="#991b1b">위험물 · 유류 보관</text>' +
+              '<path d="M270 180 H330 M20 180 H580" stroke="#cbd5e1" stroke-width="8" stroke-dasharray="10 8"/>' +
+            '</svg>';
+        }
+      }
+
+      function renderYardPins() {
+        const fp = getActiveFloorplan();
+        const pins = fp && Array.isArray(fp.pins) ? fp.pins : [];
+        const q = yardSearchInput.value.trim().toLowerCase();
+        const cat = yardCatFilter.value;
+        const filtered = pins.filter((p) => {
+          if (cat !== '전체' && p.category !== cat) return false;
+          if (q && !(p.title + ' ' + p.note).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        yardListHeader.textContent = (fp ? fp.name : '도면') + ' 위치 핀';
+        yardPinCount.textContent = filtered.length + '개';
+        yardPinsOverlay.innerHTML = filtered.map((p) => {
+          const color = YARD_COLORS[p.category] || '#2563eb';
+          return (
+            '<div class="yard-pin" data-id="' + esc(p.id) + '" style="left:' + p.x + '%; top:' + p.y + '%;">' +
+              '<span class="yard-pin-label">' + esc(p.title) + '</span>' +
+              '<span class="yard-pin-dot" style="background:' + color + ';"></span>' +
+            '</div>'
+          );
+        }).join('');
+
+        yardPinList.innerHTML = filtered.length === 0
+          ? '<p class="item-meta">이 도면에 등록된 위치 핀이 없습니다.</p>'
+          : filtered.map((p) => (
+              '<div class="item-row" data-yard-list-id="' + esc(p.id) + '" style="cursor:pointer;">' +
+                '<div class="item-top">' +
+                  '<h4 class="item-title">' + esc(p.title) + '</h4>' +
+                  '<span class="badge badge-blue">' + esc(p.category) + '</span>' +
+                '</div>' +
+                '<div class="item-meta">' + esc(p.note || '메모 없음') + '</div>' +
+              '</div>'
+            )).join('');
+      }
+
+      floorplanTabsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fp-id]');
+        if (!btn) return;
+        state.activeFloorplanId = btn.dataset.fpId;
+        saveState();
+        renderFloorplanTabs();
+        renderFloorplanBg();
+        renderYardPins();
+      });
+
+      const floorplanFileInput = document.getElementById('floorplanFileInput');
+      document.getElementById('addFloorplanBtn').addEventListener('click', () => {
+        floorplanFileInput.value = '';
+        floorplanFileInput.click();
+      });
+      floorplanFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, 1200, 0.78, (dataUrl) => {
+          const newId = 'fp-' + Date.now();
+          const baseName = file.name.replace(/\.[^/.]+$/, '').slice(0, 20) || ('도면 ' + (state.floorplans.length + 1));
+          state.floorplans.push({ id: newId, name: baseName, dataUrl, pins: [] });
+          state.activeFloorplanId = newId;
+          saveState();
+          renderFloorplanTabs();
+          renderFloorplanBg();
+          renderYardPins();
+          showToast('새 도면 "' + baseName + '"이 추가되었습니다.');
+        });
+      });
+
+      document.getElementById('renameFloorplanBtn').addEventListener('click', () => {
+        const fp = getActiveFloorplan();
+        if (!fp) return;
+        floorplanNameInput.value = fp.name;
+        floorplanNameModal.classList.add('open');
+        setTimeout(() => floorplanNameInput.focus(), 50);
+      });
+      document.getElementById('closeFloorplanNameModalBtn').addEventListener('click', () => floorplanNameModal.classList.remove('open'));
+      document.getElementById('saveFloorplanNameBtn').addEventListener('click', () => {
+        const name = floorplanNameInput.value.trim();
+        if (!name) { showToast('도면 이름을 입력하세요.'); return; }
+        const fp = getActiveFloorplan();
+        if (fp) fp.name = name;
+        saveState();
+        renderFloorplanTabs();
+        renderYardPins();
+        floorplanNameModal.classList.remove('open');
+        showToast('도면 이름이 변경되었습니다.');
+      });
+
+      document.getElementById('deleteFloorplanBtn').addEventListener('click', () => {
+        if (state.floorplans.length <= 1) {
+          showToast('최소 1개의 도면은 유지되어야 합니다.');
+          return;
+        }
+        state.floorplans = state.floorplans.filter((f) => f.id !== state.activeFloorplanId);
+        state.activeFloorplanId = state.floorplans[0].id;
+        saveState();
+        renderFloorplanTabs();
+        renderFloorplanBg();
+        renderYardPins();
+        showToast('선택한 도면을 삭제했습니다.');
+      });
+
+      function openYardPinModal(pinId, xPct, yPct) {
+        const fp = getActiveFloorplan();
+        editingYardPinId = pinId || null;
+        if (editingYardPinId) {
+          const p = fp.pins.find((item) => item.id === editingYardPinId);
+          if (!p) return;
+          document.getElementById('yardModalTitle').textContent = '위치 핀 수정';
+          yardPinTitleInput.value = p.title;
+          yardPinCatSelect.value = p.category;
+          yardPinNoteInput.value = p.note || '';
+          deleteYardPinBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('yardModalTitle').textContent = '새 위치 핀 추가';
+          pendingPinCoords = { x: xPct, y: yPct };
+          yardPinTitleInput.value = '';
+          yardPinCatSelect.value = '원자재';
+          yardPinNoteInput.value = '';
+          deleteYardPinBtn.style.display = 'none';
+        }
+        yardPinModal.classList.add('open');
+        setTimeout(() => yardPinTitleInput.focus(), 50);
+      }
+
+      floorplanStage.addEventListener('click', (e) => {
+        const pinEl = e.target.closest('.yard-pin');
+        if (pinEl) {
+          openYardPinModal(pinEl.dataset.id);
+          return;
+        }
+        const rect = floorplanStage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        openYardPinModal(null, Math.max(4, Math.min(96, x)), Math.max(8, Math.min(96, y)));
+      });
+
+      yardPinList.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-yard-list-id]');
+        if (row) openYardPinModal(row.dataset.yardListId);
+      });
+
+      document.getElementById('saveYardPinBtn').addEventListener('click', () => {
+        const title = yardPinTitleInput.value.trim();
+        if (!title) { showToast('자재명 또는 구역 제목을 입력하세요.'); return; }
+        const fp = getActiveFloorplan();
+        if (editingYardPinId) {
+          const p = fp.pins.find((i) => i.id === editingYardPinId);
+          if (p) {
+            p.title = title;
+            p.category = yardPinCatSelect.value;
+            p.note = yardPinNoteInput.value.trim();
+          }
+        } else {
+          fp.pins.unshift({
+            id: 'yp-' + Date.now(),
+            title,
+            category: yardPinCatSelect.value,
+            note: yardPinNoteInput.value.trim(),
+            x: pendingPinCoords.x,
+            y: pendingPinCoords.y
+          });
+        }
+        saveState();
+        renderFloorplanTabs();
+        renderYardPins();
+        yardPinModal.classList.remove('open');
+        showToast('도면 위치 핀이 저장되었습니다.');
+      });
+
+      deleteYardPinBtn.addEventListener('click', () => {
+        const fp = getActiveFloorplan();
+        fp.pins = fp.pins.filter((i) => i.id !== editingYardPinId);
+        saveState();
+        renderFloorplanTabs();
+        renderYardPins();
+        yardPinModal.classList.remove('open');
+        showToast('핀을 삭제했습니다.');
+      });
+
+      document.getElementById('closeYardModalBtn').addEventListener('click', () => yardPinModal.classList.remove('open'));
+      yardSearchInput.addEventListener('input', renderYardPins);
+      yardCatFilter.addEventListener('change', renderYardPins);
+
+      // ================= 2. PIPE INCH -> CM & UNIT CALCULATOR =================
+      const pipeInchInput = document.getElementById('pipeInchInput');
+      const pipeCalcResult = document.getElementById('pipeCalcResult');
+      const pipePresetRow = document.getElementById('pipePresetRow');
+      const pipeOdHint = document.getElementById('pipeOdHint');
+      const rulerBody = document.getElementById('rulerBody');
+      const rulerTargetBadge = document.getElementById('rulerTargetBadge');
+      const rulerModeRow = document.getElementById('rulerModeRow');
+      const toggleRulerCalBtn = document.getElementById('toggleRulerCalBtn');
+      const rulerCalBox = document.getElementById('rulerCalBox');
+      const rulerCalVal = document.getElementById('rulerCalVal');
+
+      let currentOdMm = 60.5;
+      let currentInchCm = 5.08;
+      let rulerMode = 'inch'; // 'inch' | 'od'
+
+      function parseInchValue(raw) {
+        const s = String(raw || '').trim().replace(/"/g, '');
+        if (!s) return NaN;
+        if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+        const mixed = s.match(/^(\d+)\s*[- ]\s*(\d+)\s*\/\s*(\d+)$/);
+        if (mixed) {
+          const denom = parseFloat(mixed[3]);
+          return denom ? parseFloat(mixed[1]) + parseFloat(mixed[2]) / denom : NaN;
+        }
+        const frac = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (frac) {
+          const denom = parseFloat(frac[2]);
+          return denom ? parseFloat(frac[1]) / denom : NaN;
+        }
+        return NaN;
+      }
+
+      function renderPipeRuler() {
+        const targetCm = rulerMode === 'od' && typeof currentOdMm === 'number'
+          ? currentOdMm / 10
+          : currentInchCm;
+        const safeCm = Number.isFinite(targetCm) && targetCm > 0 ? Math.min(targetCm, 50) : 0;
+        const scale = Number(state.rulerScale) || 1.0;
+        const pxPerCm = (96 / 2.54) * scale;
+        const maxCm = Math.max(Math.ceil(safeCm) + 0.5, 3);
+        const totalPx = Math.round(maxCm * pxPerCm);
+        const targetPx = Math.round(safeCm * pxPerCm);
+
+        rulerTargetBadge.textContent = safeCm > 0 ? safeCm.toFixed(2) + ' cm' : '0.00 cm';
+        rulerCalVal.textContent = scale.toFixed(2) + 'x';
+        rulerBody.style.height = totalPx + 'px';
+
+        let htmlTicks = '';
+        if (safeCm > 0) {
+          htmlTicks += '<div class="ruler-fill" style="height:' + targetPx + 'px;"></div>';
+        }
+        const totalMm = Math.floor(maxCm * 10);
+        for (let mm = 0; mm <= totalMm; mm++) {
+          const y = (mm / 10) * pxPerCm;
+          if (mm % 10 === 0) {
+            htmlTicks += '<div class="ruler-tick major" style="top:' + y.toFixed(1) + 'px;"></div>';
+            if (mm > 0) {
+              htmlTicks += '<div class="ruler-num" style="top:' + y.toFixed(1) + 'px;">' + (mm / 10) + '</div>';
+            } else {
+              htmlTicks += '<div class="ruler-num" style="top:6px;">0</div>';
+            }
+          } else if (mm % 5 === 0) {
+            htmlTicks += '<div class="ruler-tick half" style="top:' + y.toFixed(1) + 'px;"></div>';
+          } else {
+            htmlTicks += '<div class="ruler-tick minor" style="top:' + y.toFixed(1) + 'px;"></div>';
+          }
+        }
+        if (safeCm > 0) {
+          htmlTicks += '<div class="ruler-target-tag" style="top:' + Math.max(targetPx, 14) + 'px;">' + safeCm.toFixed(2) + 'cm</div>';
+        }
+        rulerBody.innerHTML = htmlTicks;
+      }
+
+      function updatePipeCalc(customOdMm) {
+        const inches = parseInchValue(pipeInchInput.value);
+        if (Number.isNaN(inches) || inches < 0) {
+          pipeCalcResult.textContent = '올바른 인치 값을 입력하세요 (예: 2, 1.5, 1/2)';
+          currentInchCm = 0;
+          currentOdMm = null;
+          renderPipeRuler();
+          return;
+        }
+        const cm = inches * 2.54;
+        const mm = inches * 25.4;
+        currentInchCm = cm;
+        pipeCalcResult.textContent = cm.toFixed(2) + ' cm (' + mm.toFixed(1) + ' mm)';
+        if (typeof customOdMm === 'number') {
+          currentOdMm = customOdMm;
+          pipeOdHint.textContent = 'KS 배관용 강관 참고 외경: 약 ' + (customOdMm / 10).toFixed(2) + ' cm (' + customOdMm + ' mm)';
+        } else {
+          currentOdMm = null;
+          if (rulerMode === 'od') {
+            rulerMode = 'inch';
+            rulerModeRow.querySelectorAll('[data-rmode]').forEach((b) => b.classList.toggle('active', b.dataset.rmode === 'inch'));
+          }
+          pipeOdHint.textContent = '1 inch = 2.54 cm 기준 계산 (배관 실제 외경은 규격에 따라 다름)';
+        }
+        const odBtn = rulerModeRow.querySelector('[data-rmode="od"]');
+        if (odBtn) odBtn.disabled = typeof currentOdMm !== 'number';
+        renderPipeRuler();
+      }
+
+      pipeInchInput.addEventListener('input', () => {
+        pipePresetRow.querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
+        updatePipeCalc();
+      });
+
+      pipePresetRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-inch]');
+        if (!btn) return;
+        pipePresetRow.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p === btn));
+        pipeInchInput.value = btn.dataset.inch;
+        updatePipeCalc(parseFloat(btn.dataset.od));
+      });
+
+      rulerModeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rmode]');
+        if (!btn || btn.disabled) return;
+        rulerMode = btn.dataset.rmode;
+        rulerModeRow.querySelectorAll('[data-rmode]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPipeRuler();
+      });
+
+      toggleRulerCalBtn.addEventListener('click', () => {
+        rulerCalBox.classList.toggle('open');
+      });
+
+      document.getElementById('rulerCalMinus').addEventListener('click', () => {
+        state.rulerScale = Math.max(0.7, Math.round(((Number(state.rulerScale) || 1) - 0.02) * 100) / 100);
+        saveState();
+        renderPipeRuler();
+      });
+
+      document.getElementById('rulerCalPlus').addEventListener('click', () => {
+        state.rulerScale = Math.min(1.4, Math.round(((Number(state.rulerScale) || 1) + 0.02) * 100) / 100);
+        saveState();
+        renderPipeRuler();
+      });
+
+      document.getElementById('rulerCalReset').addEventListener('click', () => {
+        state.rulerScale = 1.0;
+        saveState();
+        renderPipeRuler();
+      });
+
+      const UNITS = {
+        length: { mm: 0.001, cm: 0.01, m: 1, inch: 0.0254, ft: 0.3048 },
+        weight: { g: 0.001, kg: 1, ton: 1000, lb: 0.453592 },
+        volume: { mL: 0.001, L: 1, gal: 3.78541, '드럼(200L)': 200 }
+      };
+      const unitTypeSelect = document.getElementById('unitTypeSelect');
+      const unitValInput = document.getElementById('unitValInput');
+      const unitFromSelect = document.getElementById('unitFromSelect');
+      const unitResultGrid = document.getElementById('unitResultGrid');
+
+      function populateUnitOptions() {
+        const map = UNITS[unitTypeSelect.value];
+        unitFromSelect.innerHTML = Object.keys(map).map((k) => '<option value="' + k + '">' + k + '</option>').join('');
+        calcPhysicalUnits();
+      }
+
+      function calcPhysicalUnits() {
+        const map = UNITS[unitTypeSelect.value];
+        const val = parseFloat(unitValInput.value) || 0;
+        const from = unitFromSelect.value;
+        const base = val * (map[from] || 1);
+        unitResultGrid.innerHTML = Object.keys(map)
+          .filter((k) => k !== from)
+          .slice(0, 3)
+          .map((k) => {
+            const res = base / map[k];
+            const disp = res >= 100 ? res.toFixed(1) : res.toFixed(3);
+            return '<div class="kpi-box"><div class="kpi-val">' + disp + '</div><div class="kpi-lbl">' + k + '</div></div>';
+          }).join('');
+      }
+      unitTypeSelect.addEventListener('change', populateUnitOptions);
+      unitValInput.addEventListener('input', calcPhysicalUnits);
+      unitFromSelect.addEventListener('change', calcPhysicalUnits);
+
+      // ================= 3. QUICK LEDGER =================
+      const ledgerList = document.getElementById('ledgerList');
+      function renderLedger() {
+        const items = state.ledger.filter((i) => {
+          if (ledgerFilter === 'pending') return !i.done;
+          if (ledgerFilter === 'done') return i.done;
+          return true;
+        });
+        ledgerList.innerHTML = items.length === 0
+          ? '<div class="card"><p class="item-meta" style="margin:0;">표시할 수불 기록이 없습니다.</p></div>'
+          : items.map((i) => (
+              '<div class="card" style="padding:12px;">' +
+                '<div class="item-top">' +
+                  '<div style="display:flex; align-items:center; gap:6px;">' +
+                    '<span class="badge ' + (i.type === '출고' ? 'badge-amber' : 'badge-blue') + '">' + esc(i.type) + '</span>' +
+                    '<strong style="' + (i.done ? 'text-decoration:line-through; color:var(--text-muted);' : '') + '">' + esc(i.item) + ' (' + i.qty + ' ' + esc(i.unit) + ')</strong>' +
+                  '</div>' +
+                  '<span class="item-meta">' + fmtTime(i.time) + '</span>' +
+                '</div>' +
+                '<div class="item-top" style="margin-top:8px;">' +
+                  '<span class="item-meta">대상: ' + esc(i.target || '-') + '</span>' +
+                  '<div style="display:flex; gap:6px;">' +
+                    '<button type="button" class="btn btn-sm ' + (i.done ? '' : 'btn-success') + '" data-ledger-toggle="' + esc(i.id) + '">' + (i.done ? '미반영으로' : 'ERP반영완료') + '</button>' +
+                    '<button type="button" class="btn btn-sm" data-ledger-del="' + esc(i.id) + '">삭제</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            )).join('');
+      }
+
+      document.getElementById('addLedgerBtn').addEventListener('click', () => {
+        const item = document.getElementById('ledgerItemInput').value.trim();
+        const qty = parseFloat(document.getElementById('ledgerQtyInput').value);
+        if (!item || Number.isNaN(qty)) { showToast('자재명과 수량을 입력하세요.'); return; }
+        state.ledger.unshift({
+          id: 'lg-' + Date.now(),
+          type: document.getElementById('ledgerTypeSelect').value,
+          item,
+          qty,
+          unit: document.getElementById('ledgerUnitInput').value.trim() || 'EA',
+          target: document.getElementById('ledgerTargetInput').value.trim(),
+          done: false,
+          time: Date.now()
+        });
+        document.getElementById('ledgerItemInput').value = '';
+        document.getElementById('ledgerQtyInput').value = '';
+        document.getElementById('ledgerTargetInput').value = '';
+        saveState();
+        renderLedger();
+        showToast('임시 수불 기록이 추가되었습니다.');
+      });
+
+      document.getElementById('ledgerFilterRow').addEventListener('click', (e) => {
+        const p = e.target.closest('.pill');
+        if (!p) return;
+        ledgerFilter = p.dataset.filter;
+        document.querySelectorAll('#ledgerFilterRow .pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderLedger();
+      });
+
+      ledgerList.addEventListener('click', (e) => {
+        const tId = e.target.getAttribute('data-ledger-toggle');
+        const dId = e.target.getAttribute('data-ledger-del');
+        if (tId) {
+          const found = state.ledger.find((x) => x.id === tId);
+          if (found) found.done = !found.done;
+          saveState();
+          renderLedger();
+        } else if (dId) {
+          state.ledger = state.ledger.filter((x) => x.id !== dId);
+          saveState();
+          renderLedger();
+        }
+      });
+
+      document.getElementById('copyPendingLedgerBtn').addEventListener('click', () => {
+        const pending = state.ledger.filter((x) => !x.done);
+        if (pending.length === 0) { showToast('복사할 미반영 내역이 없습니다.'); return; }
+        const text = pending.map((x) => '[' + x.type + '] ' + x.item + ' ' + x.qty + x.unit + ' (' + (x.target || '-') + ')').join('\n');
+        copyText(text, 'ERP 미반영 내역을 복사했습니다.');
+      });
+
+      // ================= 4. VENDORS =================
+      const vendorList = document.getElementById('vendorList');
+      const vendorSearchInput = document.getElementById('vendorSearchInput');
+      const vendorModal = document.getElementById('vendorModal');
+
+      function renderVendors() {
+        const q = vendorSearchInput.value.trim().toLowerCase();
+        const items = state.vendors.filter((v) => !q || [v.item, v.company, v.manager, v.note].join(' ').toLowerCase().includes(q));
+        vendorList.innerHTML = items.length === 0
+          ? '<div class="card"><p class="item-meta" style="margin:0;">검색된 협력사가 없습니다.</p></div>'
+          : items.map((v) => (
+              '<div class="card">' +
+                '<div class="item-top">' +
+                  '<h3 class="item-title">' + esc(v.company) + ' <span class="item-meta">(' + esc(v.manager || '-') + ')</span></h3>' +
+                  '<span class="badge badge-blue">' + esc(v.item) + '</span>' +
+                '</div>' +
+                '<p class="item-meta" style="margin:6px 0 10px;">' + esc(v.note || '') + '</p>' +
+                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                  '<a href="tel:' + esc(v.phone) + '" class="btn btn-sm btn-primary">전화 (' + esc(v.phone) + ')</a>' +
+                  '<a href="sms:' + esc(v.phone) + '" class="btn btn-sm">문자</a>' +
+                  '<button type="button" class="btn btn-sm" data-vendor-del="' + esc(v.id) + '" style="margin-left:auto;">삭제</button>' +
+                '</div>' +
+              '</div>'
+            )).join('');
+      }
+
+      vendorSearchInput.addEventListener('input', renderVendors);
+      document.getElementById('openVendorModalBtn').addEventListener('click', () => vendorModal.classList.add('open'));
+      document.getElementById('closeVendorModalBtn').addEventListener('click', () => vendorModal.classList.remove('open'));
+      document.getElementById('saveVendorBtn').addEventListener('click', () => {
+        const company = document.getElementById('vendorCompanyInput').value.trim();
+        const phone = document.getElementById('vendorPhoneInput').value.trim();
+        if (!company || !phone) { showToast('업체명과 연락처를 입력하세요.'); return; }
+        state.vendors.unshift({
+          id: 'vn-' + Date.now(),
+          item: document.getElementById('vendorItemInput').value.trim() || '기타 자재',
+          company,
+          manager: document.getElementById('vendorManagerInput').value.trim(),
+          phone,
+          note: document.getElementById('vendorNoteInput').value.trim()
+        });
+        ['vendorItemInput', 'vendorCompanyInput', 'vendorManagerInput', 'vendorPhoneInput', 'vendorNoteInput'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        saveState();
+        renderVendors();
+        vendorModal.classList.remove('open');
+        showToast('협력사가 추가되었습니다.');
+      });
+      vendorList.addEventListener('click', (e) => {
+        const dId = e.target.getAttribute('data-vendor-del');
+        if (dId) {
+          state.vendors = state.vendors.filter((v) => v.id !== dId);
+          saveState();
+          renderVendors();
+        }
+      });
+
+      // ================= 5. AUDIT DIFF (WITH LOCATION) =================
+      const auditList = document.getElementById('auditList');
+      const auditKpiGrid = document.getElementById('auditKpiGrid');
+      function renderAudits() {
+        const total = state.audits.length;
+        const diffs = state.audits.filter((a) => a.real !== a.sys).length;
+        const matched = total - diffs;
+        auditKpiGrid.innerHTML =
+          '<div class="kpi-box"><div class="kpi-val">' + total + '</div><div class="kpi-lbl">실사 품목</div></div>' +
+          '<div class="kpi-box"><div class="kpi-val" style="color:var(--success);">' + matched + '</div><div class="kpi-lbl">일치</div></div>' +
+          '<div class="kpi-box"><div class="kpi-val" style="color:var(--danger);">' + diffs + '</div><div class="kpi-lbl">오차 발생</div></div>';
+
+        auditList.innerHTML = state.audits.map((a) => {
+          const diff = a.real - a.sys;
+          const badgeCls = diff === 0 ? 'badge-green' : (diff < 0 ? 'badge-red' : 'badge-blue');
+          const diffText = diff === 0 ? '일치 (0)' : (diff > 0 ? '+' + diff : String(diff));
+          return (
+            '<div class="card" style="padding:12px;">' +
+              '<div class="item-top">' +
+                '<h4 class="item-title">' + esc(a.name) + '</h4>' +
+                '<span class="badge ' + badgeCls + '">차이: ' + diffText + '</span>' +
+              '</div>' +
+              '<div class="item-meta" style="margin-top:4px;">저장위치: <strong>' + esc(a.location || '미지정') + '</strong> · 전산: ' + a.sys + ' / 실물: ' + a.real + '</div>' +
+              '<div class="item-meta" style="margin-top:2px;">메모: ' + esc(a.note || '특이사항 없음') + '</div>' +
+              '<div style="display:flex; justify-content:flex-end; margin-top:6px;">' +
+                '<button type="button" class="btn btn-sm" data-audit-del="' + esc(a.id) + '">삭제</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('addAuditBtn').addEventListener('click', () => {
+        const name = document.getElementById('auditNameInput').value.trim();
+        const location = document.getElementById('auditLocInput').value.trim();
+        const sys = parseFloat(document.getElementById('auditSysInput').value);
+        const real = parseFloat(document.getElementById('auditRealInput').value);
+        if (!name || Number.isNaN(sys) || Number.isNaN(real)) { showToast('품명과 전산·실물 수량을 입력하세요.'); return; }
+        state.audits.unshift({
+          id: 'au-' + Date.now(),
+          name,
+          location: location || '미지정',
+          sys,
+          real,
+          note: document.getElementById('auditNoteInput').value.trim(),
+          time: Date.now()
+        });
+        ['auditNameInput', 'auditLocInput', 'auditNoteInput', 'auditSysInput', 'auditRealInput'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        saveState();
+        renderAudits();
+        showToast('실사 내역이 기록되었습니다.');
+      });
+
+      auditList.addEventListener('click', (e) => {
+        const dId = e.target.getAttribute('data-audit-del');
+        if (dId) {
+          state.audits = state.audits.filter((a) => a.id !== dId);
+          saveState();
+          renderAudits();
+        }
+      });
+
+      document.getElementById('copyAuditDiffBtn').addEventListener('click', () => {
+        const diffs = state.audits.filter((a) => a.real !== a.sys);
+        if (diffs.length === 0) { showToast('오차가 발생한 품목이 없습니다.'); return; }
+        const text = diffs.map((a) => a.name + ' [' + (a.location || '미지정') + ']: 전산 ' + a.sys + ' / 실물 ' + a.real + ' (차이 ' + (a.real - a.sys) + ') - ' + (a.note || '')).join('\n');
+        copyText(text, '실사 오차 내역을 복사했습니다.');
+      });
+
+      // ================= 6. EQUIPMENT MANAGE & PHOTO LOGS =================
+      const equipSelect = document.getElementById('equipSelect');
+      const equipManageModal = document.getElementById('equipManageModal');
+      const equipManageList = document.getElementById('equipManageList');
+      const newEquipNameInput = document.getElementById('newEquipNameInput');
+      const equipLogList = document.getElementById('equipLogList');
+      const equipLogCount = document.getElementById('equipLogCount');
+      const equipPhotoCamInput = document.getElementById('equipPhotoCamInput');
+      const equipPhotoAlbumInput = document.getElementById('equipPhotoAlbumInput');
+      const equipPhotoPreviewWrap = document.getElementById('equipPhotoPreviewWrap');
+      const equipPhotoPreviewImg = document.getElementById('equipPhotoPreviewImg');
+      const photoViewerModal = document.getElementById('photoViewerModal');
+      const photoViewerImg = document.getElementById('photoViewerImg');
+      const photoViewerMeta = document.getElementById('photoViewerMeta');
+
+      function renderEquipOptions() {
+        const prevVal = equipSelect.value;
+        equipSelect.innerHTML = state.equipments.map((eq) => '<option value="' + esc(eq.name) + '">' + esc(eq.name) + '</option>').join('');
+        if (state.equipments.some((eq) => eq.name === prevVal)) {
+          equipSelect.value = prevVal;
+        }
+      }
+
+      function renderEquipManageList() {
+        equipManageList.innerHTML = state.equipments.map((eq) => (
+          '<div class="item-row" style="margin-bottom:6px;">' +
+            '<div style="display:flex; gap:6px; align-items:center;">' +
+              '<input type="text" class="input" data-eq-edit-input="' + esc(eq.id) + '" value="' + esc(eq.name) + '" style="flex:1;" />' +
+              '<button type="button" class="btn btn-sm btn-primary" data-eq-save="' + esc(eq.id) + '">수정</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-eq-del="' + esc(eq.id) + '">삭제</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      document.getElementById('openEquipManageBtn').addEventListener('click', () => {
+        renderEquipManageList();
+        equipManageModal.classList.add('open');
+      });
+      document.getElementById('closeEquipManageBtn').addEventListener('click', () => equipManageModal.classList.remove('open'));
+
+      document.getElementById('addEquipItemBtn').addEventListener('click', () => {
+        const name = newEquipNameInput.value.trim();
+        if (!name) { showToast('장비명을 입력하세요.'); return; }
+        state.equipments.push({ id: 'eqm-' + Date.now(), name });
+        newEquipNameInput.value = '';
+        saveState();
+        renderEquipOptions();
+        renderEquipManageList();
+        showToast('장비가 추가되었습니다.');
+      });
+
+      equipManageList.addEventListener('click', (e) => {
+        const saveId = e.target.getAttribute('data-eq-save');
+        const delId = e.target.getAttribute('data-eq-del');
+        if (saveId) {
+          const inp = equipManageList.querySelector('[data-eq-edit-input="' + saveId + '"]');
+          const newName = inp ? inp.value.trim() : '';
+          if (!newName) { showToast('장비명을 입력하세요.'); return; }
+          const eq = state.equipments.find((x) => x.id === saveId);
+          if (eq) eq.name = newName;
+          saveState();
+          renderEquipOptions();
+          showToast('장비 이름이 수정되었습니다.');
+        } else if (delId) {
+          if (state.equipments.length <= 1) {
+            showToast('최소 1대의 장비는 남아있어야 합니다.');
+            return;
+          }
+          state.equipments = state.equipments.filter((x) => x.id !== delId);
+          saveState();
+          renderEquipOptions();
+          renderEquipManageList();
+          showToast('장비를 삭제했습니다.');
+        }
+      });
+
+      function handleEquipPhotoSelect(file) {
+        if (!file) return;
+        compressImageFile(file, 800, 0.72, (dataUrl) => {
+          pendingEquipPhoto = dataUrl;
+          equipPhotoPreviewImg.src = dataUrl;
+          equipPhotoPreviewWrap.classList.add('visible');
+          showToast('점검 사진이 첨부되었습니다.');
+        });
+      }
+
+      document.getElementById('equipPhotoCamBtn').addEventListener('click', () => {
+        equipPhotoCamInput.value = '';
+        equipPhotoCamInput.click();
+      });
+      document.getElementById('equipPhotoAlbumBtn').addEventListener('click', () => {
+        equipPhotoAlbumInput.value = '';
+        equipPhotoAlbumInput.click();
+      });
+      equipPhotoCamInput.addEventListener('change', (e) => handleEquipPhotoSelect(e.target.files && e.target.files[0]));
+      equipPhotoAlbumInput.addEventListener('change', (e) => handleEquipPhotoSelect(e.target.files && e.target.files[0]));
+      document.getElementById('equipPhotoClearBtn').addEventListener('click', () => {
+        pendingEquipPhoto = '';
+        equipPhotoPreviewImg.src = '';
+        equipPhotoPreviewWrap.classList.remove('visible');
+      });
+
+      function renderEquipLogs() {
+        equipLogCount.textContent = state.equipLogs.length + '건';
+        equipLogList.innerHTML = state.equipLogs.map((l) => (
+          '<div class="item-row">' +
+            '<div class="item-top">' +
+              '<strong style="font-size:0.9rem;">' + esc(l.equip) + '</strong>' +
+              '<span class="badge ' + (l.status === '정상' ? 'badge-green' : 'badge-red') + '">' + esc(l.status) + '</span>' +
+            '</div>' +
+            '<div class="item-meta">' + esc(l.hours || '-') + ' · ' + fmtTime(l.time) + '</div>' +
+            '<div class="item-meta">' + esc(l.note || '특이사항 없음') + '</div>' +
+            (l.photoDataUrl
+              ? '<div style="display:flex; align-items:center; gap:8px; margin-top:4px;">' +
+                  '<img src="' + l.photoDataUrl + '" class="photo-thumb" data-view-photo="' + esc(l.id) + '" alt="점검 사진" />' +
+                  '<button type="button" class="btn btn-sm" data-view-photo="' + esc(l.id) + '">사진 크게 보기</button>' +
+                '</div>'
+              : '') +
+          '</div>'
+        )).join('');
+      }
+
+      equipLogList.addEventListener('click', (e) => {
+        const logId = e.target.getAttribute('data-view-photo');
+        if (!logId) return;
+        const l = state.equipLogs.find((x) => x.id === logId);
+        if (!l || !l.photoDataUrl) return;
+        photoViewerImg.src = l.photoDataUrl;
+        photoViewerMeta.textContent = l.equip + ' · ' + fmtTime(l.time) + ' (' + l.status + ')';
+        photoViewerModal.classList.add('open');
+      });
+      document.getElementById('closePhotoViewerBtn').addEventListener('click', () => photoViewerModal.classList.remove('open'));
+      photoViewerModal.addEventListener('click', (e) => {
+        if (e.target === photoViewerModal) photoViewerModal.classList.remove('open');
+      });
+
+      function addEquipLog(status) {
+        const checkedCount = document.querySelectorAll('#equipChecklist input[type="checkbox"]:checked').length;
+        state.equipLogs.unshift({
+          id: 'eq-' + Date.now(),
+          equip: equipSelect.value || '장비',
+          hours: document.getElementById('equipHoursInput').value.trim(),
+          status,
+          note: (document.getElementById('equipNoteInput').value.trim() || '안전점검 ' + checkedCount + '/4항목 양호'),
+          photoDataUrl: pendingEquipPhoto,
+          time: Date.now()
+        });
+        document.getElementById('equipHoursInput').value = '';
+        document.getElementById('equipNoteInput').value = '';
+        pendingEquipPhoto = '';
+        equipPhotoPreviewImg.src = '';
+        equipPhotoPreviewWrap.classList.remove('visible');
+        saveState();
+        renderEquipLogs();
+        showToast('장비 점검 일지를 저장했습니다.');
+      }
+
+      document.getElementById('saveEquipOkBtn').addEventListener('click', () => addEquipLog('정상'));
+      document.getElementById('saveEquipIssueBtn').addEventListener('click', () => addEquipLog('정비필요'));
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg), () => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function renderAll() {
+        renderFloorplanTabs();
+        renderFloorplanBg();
+        renderYardPins();
+        renderLedger();
+        renderVendors();
+        renderAudits();
+        renderEquipOptions();
+        renderEquipLogs();
+      }
+
+      // Init
+      loadState();
+      updatePipeCalc(60.5);
+      populateUnitOptions();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
